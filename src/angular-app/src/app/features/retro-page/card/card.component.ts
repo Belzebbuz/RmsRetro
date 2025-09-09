@@ -11,7 +11,7 @@ import {
   TuiOptGroup,
   TuiTextfieldOptionsDirective,
 } from '@taiga-ui/core';
-import { TuiCardLarge, TuiCardRow, TuiHeader } from '@taiga-ui/layout';
+import { TuiCardRow, TuiHeader } from '@taiga-ui/layout';
 import { TuiBadgeNotification, TuiBadgedContentComponent, TuiTextarea } from '@taiga-ui/kit';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CardModel, ColumnModel } from '../../../services/grpc-services/models/room.model';

@@ -12,7 +12,6 @@ import { TuiButton, tuiDialog, TuiIcon, TuiAppearance } from '@taiga-ui/core';
 import { StartVoteDialogComponent } from '../start-vote-dialog/start-vote-dialog.component';
 import { StartTimerDialogComponent } from '../start-timer-dialog/start-timer-dialog.component';
 import { AuthService } from '../../services/grpc-services/auth.service';
-import { TuiMedia } from '@taiga-ui/cdk';
 @Component({
   selector: 'app-retro-page',
   templateUrl: './retro-page.component.html',
@@ -26,7 +25,6 @@ import { TuiMedia } from '@taiga-ui/cdk';
     TuiProgress,
     TuiProgressCircle,
     TuiAppearance,
-    TuiMedia,
   ],
 })
 export class RetroPageComponent implements OnInit, OnDestroy {
@@ -37,10 +35,6 @@ export class RetroPageComponent implements OnInit, OnDestroy {
   roomId!: string;
   roomInfo!: RoomModel;
   timer?: string;
-
-  get isTimerPaused(): boolean {
-    return this.timer === undefined;
-  }
 
   protected timerSoundOff = false;
 
@@ -57,6 +51,7 @@ export class RetroPageComponent implements OnInit, OnDestroy {
     dismissible: true,
     label: 'Поставить таймер',
   });
+
   constructor() {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
@@ -69,6 +64,17 @@ export class RetroPageComponent implements OnInit, OnDestroy {
     if (soundOff && soundOff === 'true') {
       this.timerSoundOff = true;
     }
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  playTimerSound() {
+    if (this.timerSoundOff) return;
+
+    const audio = new Audio('assets/music/timer_music.wav');
+    audio.play();
   }
 
   private async InitRoomBackend() {
@@ -87,12 +93,13 @@ export class RetroPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  handleTimertick(event: TimerTickEvent) {
+  private handleTimertick(event: TimerTickEvent) {
     if (event.currentValue > 0) {
       this.timer = `${event.currentValue} seconds left`;
       this.timerMaxValue = event.totalValue;
       this.timerCurrentValue = event.currentValue;
     } else {
+      if (this.timer) this.playTimerSound();
       this.timer = undefined;
     }
   }
@@ -103,9 +110,6 @@ export class RetroPageComponent implements OnInit, OnDestroy {
     } else {
       await this.api.pauseTimer(this.roomId);
     }
-  }
-  ngOnDestroy(): void {
-    this.subscription.unsubscribe();
   }
 
   async startVote() {

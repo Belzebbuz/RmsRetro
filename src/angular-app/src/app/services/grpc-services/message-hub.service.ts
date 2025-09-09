@@ -1,7 +1,13 @@
 import { Injectable } from '@angular/core';
-import { HubApiServiceClient, HubApiServiceDefinition, NotificationEvent, SubscribeRequest } from '../../../generated/hub_api';
+import {
+  HubApiServiceClient,
+  HubApiServiceDefinition,
+  NotificationEvent,
+  SubscribeRequest,
+} from '../../../generated/hub_api';
 import { GrpcService } from './grpc.service';
-import { from, Observable } from 'rxjs';
+import { catchError, count, defer, delay, from, Observable, retry, retryWhen } from 'rxjs';
+import { ClientError } from 'nice-grpc-web';
 
 @Injectable({
   providedIn: 'root',
@@ -13,9 +19,21 @@ export class MessageHubService {
   }
 
   subscribe(roomId: string): Observable<NotificationEvent> {
+    return defer(() => {
+      return from(this.getGrpcStream(roomId));
+    }).pipe(
+      retry({
+        count: 5,
+        delay: 1000,
+        resetOnSuccess: true,
+      })
+    );
+  }
+
+  private getGrpcStream(roomId: string) {
     const request = SubscribeRequest.create();
     request.channelId = roomId;
     const call = this.client.subscribe(request);
-    return from(call);
+    return call;
   }
 }

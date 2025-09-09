@@ -53,7 +53,7 @@ public class RoomMapper(IAuthService authService, IOperationResolver resolver) :
 			Text = card.Text,
 			Order = card.OrderId,
 			LikesCount = room.IsVoteStarted ? 0 : card.UsersLiked.Count,
-			IsUserLiked = card.UsersLiked.Contains(authService.UserId),
+			IsUserLiked = room.IsVoteStarted && card.UsersLiked.Contains(authService.UserId),
 			AvailableOperations = { resolver.GetCardOperations(authService.UserId, room, card) }
 		};
 	}

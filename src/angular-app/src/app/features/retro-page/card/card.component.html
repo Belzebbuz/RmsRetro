@@ -3,15 +3,13 @@
   <header tuiHeader>
     @if (card.editMode) {
     <tui-textfield [tuiTextfieldCleaner]="false" style="width: 100%">
-      <textarea tuiAutoFocus="true" [(ngModel)]="card!.text" [min]="3" [max]="20" tuiTextarea></textarea>
-      <button
-        (click)="saveCard()"
-        tuiIconButton
-        size="m"
-        style="margin: -1rem"
-        type="button"
-        iconStart="@tui.save"
-      ></button>
+      <textarea
+        tuiAutoFocus="true"
+        [(ngModel)]="card!.text"
+        [min]="3"
+        [max]="20"
+        tuiTextarea
+      ></textarea>
       <button
         (click)="card.editMode = false"
         tuiIconButton
@@ -39,6 +37,28 @@
     }
   </header>
   <div class="footer">
+    @if (card.editMode) {
+    <button
+      (click)="saveCard()"
+      style="margin-top: 0.5rem"
+      appearance="primary"
+      size="m"
+      tuiButton
+      type="button"
+    >
+      Сохранить
+    </button>
+    <button
+      (click)="card.editMode = false"
+      style="margin-top: 0.5rem; margin-left: 0.5rem;"
+      appearance="secondary"
+      size="m"
+      tuiButton
+      type="button"
+    >
+      Отменить
+    </button>
+    } @else {
     <tui-badged-content>
       @if (card.likesCount > 0) {
       <tui-badge-notification tuiAppearance="primary" size="s" tuiSlot="top">
@@ -57,6 +77,7 @@
         [style.border-radius.%]="100"
       ></button>
     </tui-badged-content>
+    }
   </div>
 </div>
 }
