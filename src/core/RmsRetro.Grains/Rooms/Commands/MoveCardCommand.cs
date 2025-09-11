@@ -25,20 +25,11 @@ public class MoveCardCommand(MoveCardOperation operation, IAuthService authServi
 			oldColumn.Cards.Remove(card);
 			newColumn.Cards.Insert(Operation.NewOrderId, card);
 			card.ColumnId = newColumn.Id;
-			UpdateOrder(oldColumn);
 		}
 
-		UpdateOrder(newColumn);
 		return Task.CompletedTask;
 	}
 
-	private static void UpdateOrder(Column column)
-	{
-		for (var i = 0; i < column.Cards.Count; i++)
-		{
-			column.Cards[i].OrderId = i;
-		}
-	}
 
 	protected override bool CanHandle(Room state)
 	{

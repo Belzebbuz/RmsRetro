@@ -23,10 +23,6 @@ public class StopVotingCommand(
 		foreach (var column in state.Columns)
 		{
 			column.Value.Cards = column.Value.Cards.OrderByDescending(x => x.UsersLiked.Count).ToList();
-			for (int i = 0; i < column.Value.Cards.Count; i++)
-			{
-				column.Value.Cards[i].OrderId = i;
-			}
 		}
 		//Если останавливает комната, значит это вызывал таймер, который уже остановлен
 		if(AuthService.UserId != state.Id.ToString())

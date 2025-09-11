@@ -52,7 +52,7 @@ export class CardComponent {
 
   enableEditMode() {
     this.optionsOpen = false;
-    this.card!.editMode = true;
+    this.card!.enableEditMode();
   }
   async saveCard() {
     if (this.card) {

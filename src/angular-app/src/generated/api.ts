@@ -82,7 +82,6 @@ export interface RoomColumn {
 export interface TextCard {
   id: string;
   text: string;
-  order: number;
   likesCount: number;
   isUserLiked: boolean;
   availableOperations: CardOperationTypes[];
@@ -749,7 +748,7 @@ export const RoomColumn: MessageFns<RoomColumn> = {
 };
 
 function createBaseTextCard(): TextCard {
-  return { id: "", text: "", order: 0, likesCount: 0, isUserLiked: false, availableOperations: [] };
+  return { id: "", text: "", likesCount: 0, isUserLiked: false, availableOperations: [] };
 }
 
 export const TextCard: MessageFns<TextCard> = {
@@ -759,9 +758,6 @@ export const TextCard: MessageFns<TextCard> = {
     }
     if (message.text !== "") {
       writer.uint32(18).string(message.text);
-    }
-    if (message.order !== 0) {
-      writer.uint32(24).int32(message.order);
     }
     if (message.likesCount !== 0) {
       writer.uint32(32).int32(message.likesCount);
@@ -798,14 +794,6 @@ export const TextCard: MessageFns<TextCard> = {
           }
 
           message.text = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          message.order = reader.int32();
           continue;
         }
         case 4: {
@@ -858,7 +846,6 @@ export const TextCard: MessageFns<TextCard> = {
     const message = createBaseTextCard();
     message.id = object.id ?? "";
     message.text = object.text ?? "";
-    message.order = object.order ?? 0;
     message.likesCount = object.likesCount ?? 0;
     message.isUserLiked = object.isUserLiked ?? false;
     message.availableOperations = object.availableOperations?.map((e) => e) || [];

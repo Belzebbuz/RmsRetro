@@ -15,16 +15,14 @@ public class AddCardCommand(AddCardOperation operation, IAuthService authService
 	protected override Task ExecuteCoreAsync(Room state)
 	{
 		var column = state.Columns[Guid.Parse(Operation.ColumnId)];
-		var orderId = column.Cards.Count == 0 ? 1 : column.Cards.Max(x => x.OrderId) + 1;
 		var card = new TextCard
 		{
 			Id = Guid.NewGuid(),
-			OrderId = orderId,
 			Text = Operation.Text,
 			UserId = AuthService.UserId,
 			ColumnId = column.Id
 		};
-		column.Cards.Add(card);
+		column.Cards.Insert(0, card);
 		return Task.CompletedTask;
 	}
 }

@@ -1,6 +1,6 @@
 @if (column && room) {
 <div
-(mouseleave)="draggedCard = null"
+  (mouseleave)="draggedCard = null"
   [id]="column.id"
   cdkDropList
   [cdkDropListData]="column.cards"
@@ -25,12 +25,17 @@
   </button>
 
   @for (item of newCards; track $index) {
-  <app-new-card [column]="column" (onSave)="saveCard($index)" (onDelete)="deleteNewCard($index)" [card]="item" />
+  <app-new-card
+    [column]="column"
+    (onSave)="saveCard($index)"
+    (onDelete)="deleteNewCard($index)"
+    [card]="item"
+  />
   } @for(card of column.cards; track card.id){
   <app-card
     class="card"
     cdkDrag
-    [cdkDragDisabled]="card.editMode || !card.canMove"
+    [cdkDragDisabled]="card.isEditMode || !card.canMove"
     (cdkDragStarted)="draggedCard = card"
     [column]="column"
     [card]="card"
@@ -38,7 +43,7 @@
     (mouseenter)="hoveredCard = card"
     (mouseleave)="hoveredCard = null"
   >
-      <div class="card-placeholder" *cdkDragPlaceholder></div>
+    <div class="card-placeholder" *cdkDragPlaceholder></div>
   </app-card>
   }
 </div>

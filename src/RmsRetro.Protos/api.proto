@@ -59,7 +59,6 @@ message RoomColumn {
 message TextCard {
   string id = 1;
   string text = 2;
-  int32 order = 3;
   int32 likes_count = 4;
   bool is_user_liked = 5;
   repeated CardOperationTypes available_operations = 6;

@@ -73,13 +73,13 @@ export class ColumnModel {
 }
 
 export class CardModel {
-  public editMode = false;
+  private editMode = false;
+  private textBeforeEdit: string = '';
   constructor(
     public roomId: string,
     public columnId: string,
     public id: string,
     public text: string,
-    public order: number,
     public likesCount: number,
     public isUserLiked: boolean,
     public availableOperations: CardOperationTypes[]
@@ -91,7 +91,6 @@ export class CardModel {
       columnId,
       textCard.id,
       textCard.text,
-      textCard.order,
       textCard.likesCount,
       textCard.isUserLiked,
       textCard.availableOperations
@@ -105,7 +104,7 @@ export class CardModel {
   get canRemoveLike(): boolean {
     return this.can(CardOperationTypes.RemoveLikeCard);
   }
-  
+
   get canEdit(): boolean {
     return this.can(CardOperationTypes.EditCard);
   }
@@ -124,5 +123,21 @@ export class CardModel {
 
   can(operation: CardOperationTypes): boolean {
     return this.availableOperations.includes(operation);
+  }
+
+  get isEditMode(): boolean {
+    return this.editMode;
+  }
+
+  enableEditMode() {
+    this.editMode = true;
+    this.textBeforeEdit = this.text;
+  }
+
+  cancelEditMode() {
+    if (this.editMode) {
+      this.editMode = false;
+      this.text = this.textBeforeEdit;
+    }
   }
 }

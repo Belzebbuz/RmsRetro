@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   HubApiServiceClient,
   HubApiServiceDefinition,
@@ -8,12 +8,15 @@ import {
 import { GrpcService } from './grpc.service';
 import { catchError, count, defer, delay, from, Observable, retry, retryWhen } from 'rxjs';
 import { ClientError } from 'nice-grpc-web';
+import { TuiAlertService } from '@taiga-ui/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MessageHubService {
   client: HubApiServiceClient;
+  private readonly alerts = inject(TuiAlertService);
+
   constructor(private readonly grpc: GrpcService) {
     this.client = grpc.getHubClient(HubApiServiceDefinition);
   }

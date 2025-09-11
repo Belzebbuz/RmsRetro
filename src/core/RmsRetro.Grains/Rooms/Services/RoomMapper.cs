@@ -37,11 +37,7 @@ public class RoomMapper(IAuthService authService, IOperationResolver resolver) :
 			ColumnName = c.Name,
 			Order = c.OrderId,
 			Color = c.Color,
-			Cards =
-			{
-				c.Cards.OrderBy(x => x.OrderId)
-					.Select(card => MapCard(room, card))
-			}
+			Cards = { c.Cards.Select(x => MapCard(room, x)) }
 		};
 	}
 
@@ -51,7 +47,6 @@ public class RoomMapper(IAuthService authService, IOperationResolver resolver) :
 		{
 			Id = card.Id.ToString(),
 			Text = card.Text,
-			Order = card.OrderId,
 			LikesCount = room.IsVoteStarted ? 0 : card.UsersLiked.Count,
 			IsUserLiked = room.IsVoteStarted && card.UsersLiked.Contains(authService.UserId),
 			AvailableOperations = { resolver.GetCardOperations(authService.UserId, room, card) }
