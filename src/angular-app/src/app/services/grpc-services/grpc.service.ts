@@ -7,7 +7,7 @@ import {
   createClientFactory,
   Metadata,
 } from 'nice-grpc-web';
-import { CallOptions, ClientMiddleware } from 'nice-grpc-common';
+import { CallOptions, ClientError, ClientMiddleware, Status } from 'nice-grpc-common';
 import { environment } from '../../../environments/environment';
 import { MetadataService } from '../metadata.service';
 import { TuiAlertService } from '@taiga-ui/core';
@@ -104,7 +104,10 @@ export class GrpcService {
       return yield* call.next(call.request, options);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Неизвестная ошибка сервера';
-
+      if (error instanceof ClientError && error.code == Status.INTERNAL) {
+        console.error('Внутрення ошибка сервера', error);
+        throw error;
+      }
       this.alerts
         .open(errorMessage, { appearance: 'negative', label: 'Ошибка сервера' })
         .subscribe();

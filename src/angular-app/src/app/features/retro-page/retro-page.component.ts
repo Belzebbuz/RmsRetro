@@ -12,6 +12,8 @@ import { TuiButton, tuiDialog, TuiIcon, TuiAppearance } from '@taiga-ui/core';
 import { StartVoteDialogComponent } from '../start-vote-dialog/start-vote-dialog.component';
 import { StartTimerDialogComponent } from '../start-timer-dialog/start-timer-dialog.component';
 import { AuthService } from '../../services/grpc-services/auth.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { MetadataService } from '../../services/metadata.service';
 @Component({
   selector: 'app-retro-page',
   templateUrl: './retro-page.component.html',
@@ -35,7 +37,8 @@ export class RetroPageComponent implements OnInit, OnDestroy {
   roomId!: string;
   roomInfo!: RoomModel;
   timer?: string;
-
+  client: HttpClient = inject(HttpClient);
+  metadata = inject(MetadataService);
   protected timerSoundOff = false;
 
   protected timerMaxValue = 0;
@@ -80,6 +83,7 @@ export class RetroPageComponent implements OnInit, OnDestroy {
   private async InitRoomBackend() {
     await this.auth.activateUser();
     await this.api.connect(this.roomId);
+    this.setupSSEWithHeaders();
     this.roomInfo = await this.api.getRoom(this.roomId);
     this.subscription = this.hub.subscribe(this.roomId).subscribe({
       next: async (message) => {
@@ -92,7 +96,27 @@ export class RetroPageComponent implements OnInit, OnDestroy {
       },
     });
   }
+  private setupSSEWithHeaders() {
+    const headers = new HttpHeaders().set('x-player-id', this.metadata.getPlayerId()!);
 
+    this.client
+      .get(`https://localhost:5080/events/${this.roomId}`, {
+        headers,
+        observe: 'events', // Обрабатываем события как поток
+        responseType: 'text',
+      })
+      .subscribe({
+        next: (event: any) => {
+          console.log(event);
+        },
+        error: (err) => {
+          console.error('SSE connection failed:', err);
+        },
+        complete: () => {
+          console.log('SSE connection closed');
+        },
+      });
+  }
   private handleTimertick(event: TimerTickEvent) {
     if (event.currentValue > 0) {
       this.timer = `${event.currentValue} seconds left`;
